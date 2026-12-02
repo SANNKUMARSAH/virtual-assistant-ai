@@ -44,7 +44,10 @@ form.addEventListener("submit", async (event) => {
       body: JSON.stringify({ text }),
     });
     const result = await response.json();
-    if (!response.ok) throw new Error(result.message);
+    if (!response.ok) {
+      reply.textContent = result.message || "Could not process the command.";
+      return;
+    }
     if (result.action === "time") {
       result.message = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
     }

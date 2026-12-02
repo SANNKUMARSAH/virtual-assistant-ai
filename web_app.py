@@ -3,6 +3,8 @@ from urllib.parse import urlencode
 
 from flask import Flask, jsonify, request
 
+from ai_reply import answer_question
+
 app = Flask(__name__, static_folder="web", static_url_path="/assets")
 app.config["MAX_CONTENT_LENGTH"] = 8192
 
@@ -41,6 +43,10 @@ def command():
         if not value:
             return jsonify(message="Type “note” followed by what you want to save.")
         return jsonify(action="note", note=value, message="Note saved on this browser.")
+
+    if not re.match(r"^search(?:\s|$)", key):
+        payload, status = answer_question(text)
+        return jsonify(payload), status
 
     query = re.sub(r"^search(?:\s+for)?\s+", "", text, flags=re.I)
     if key in {"search", "search for"}:

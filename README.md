@@ -4,7 +4,7 @@ A Python assistant for checking the time or date, opening websites, searching Go
 
 ## Web version
 
-Type a command or use your microphone in a supported browser. Try `time`, `open YouTube`, `search for Python tutorials` or `note: Practice Python`. Web notes are saved in your browser. Time and date use your device's settings.
+Type a command or use your microphone in a supported browser. Try `time`, `open YouTube`, `search for Python tutorials` or `note: Practice Python`. General questions use Gemini 3.1 Flash-Lite when `GEMINI_API_KEY` is set on the server. The key belongs in your environment variables. For free usage, use a Gemini API project on the free tier. Web notes are saved in your browser. Time and date use your device's settings.
 
 To run locally:
 

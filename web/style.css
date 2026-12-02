@@ -22,3 +22,6 @@ button:disabled { opacity: .65; cursor: wait; }
 a { color: #8de7cb; margin-right: .75rem; }
 li { overflow-wrap: anywhere; margin-block: .4rem; }
 :focus-visible { outline: 2px solid #8de7cb; outline-offset: 3px; }
+
+#reply { white-space: pre-wrap; }
+.privacy { font-size: .83rem; margin-bottom: .5rem; }

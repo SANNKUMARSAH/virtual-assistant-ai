@@ -13,17 +13,18 @@
     <header>
       <p class="byline">Sanni Kumar · Python project</p>
       <h1>Virtual Assistant</h1>
-      <p>Ask for the time, search the web, open a site or save a quick note.</p>
+      <p>Ask an AI question, check the time, search the web or save a quick note.</p>
     </header>
     <section aria-label="Assistant">
       <form id="ask">
         <label for="command">Your command</label>
         <div class="controls">
-          <input id="command" placeholder="Try: search for Python tutorials" maxlength="500" required>
+          <input id="command" placeholder="Try: Python aur Java mein kya difference hai?" maxlength="500" required>
           <button type="submit">Send</button>
           <button type="button" id="mic" hidden>Use mic</button>
         </div>
       </form>
+      <p class="privacy">AI questions are sent to Google Gemini. Keep passwords and sensitive details out of questions.</p>
       <div class="examples" aria-label="Example commands">
         <button type="button" data-command="time">Current time</button>
         <button type="button" data-command="date">Today's date</button>

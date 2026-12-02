@@ -1,0 +1,45 @@
+import json
+import os
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
+
+MODEL = "gemini-3.1-flash-lite"
+ENDPOINT = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
+
+
+def answer_question(question):
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        return {"message": "AI answers are not activated yet. Time, notes, and web search are available."}, 503
+
+    payload = {
+        "systemInstruction": {"parts": [{"text": (
+            "You are a helpful virtual assistant. Answer in the user's language, including Hinglish. "
+            "Keep answers clear and concise. Say when you are unsure. "
+            "You cannot browse the web or act on the user's device."
+        )}]},
+        "contents": [{"role": "user", "parts": [{"text": question}]}],
+        "generationConfig": {"maxOutputTokens": 700},
+    }
+    request = Request(
+        ENDPOINT,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
+        method="POST",
+    )
+    try:
+        with urlopen(request, timeout=15) as response:
+            result = json.load(response)
+    except HTTPError as error:
+        if error.code == 429:
+            return {"message": "The free AI quota is currently limited. Try again later."}, 429
+        return {"message": "AI is temporarily unavailable. Try again later."}, 502
+    except (URLError, TimeoutError, ValueError):
+        return {"message": "AI is temporarily unavailable. Try again later."}, 502
+
+    candidates = result.get("candidates") or []
+    parts = candidates[0].get("content", {}).get("parts", []) if candidates else []
+    answer = "\n".join(part.get("text", "") for part in parts if not part.get("thought")).strip()
+    if not answer:
+        return {"message": "AI could not answer this question. Try rephrasing it."}, 422
+    return {"action": "ai", "message": answer}, 200
