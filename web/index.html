@@ -37,7 +37,10 @@
       <section class="card conversation" aria-labelledby="conversation-title">
         <header class="card-header">
           <div class="card-title"><span class="mini-icon"><svg><use href="#i-wave"/></svg></span><h2 id="conversation-title">Conversation</h2></div>
-          <button id="clear" class="quiet" type="button" disabled>Clear chat</button>
+          <div class="chat-controls">
+            <button id="stop-speaking" class="quiet" type="button" hidden>Stop speaking</button>
+            <button id="clear" class="quiet" type="button" disabled>Clear chat</button>
+          </div>
         </header>
         <div id="messages" class="messages" role="log" aria-label="Conversation messages">
           <div id="welcome" class="welcome">
@@ -56,7 +59,7 @@
           </form>
           <div class="composer-foot">
             <label for="voice-language">Voice language <select id="voice-language"><option value="en-IN">English (India)</option><option value="hi-IN">हिन्दी</option></select></label>
-            <span>General AI questions are sent to Google Gemini.</span>
+            <span>AI questions and recent replies are sent to Google Gemini.</span>
           </div>
         </div>
       </section>

@@ -6,7 +6,7 @@ from flask import Flask, jsonify, request
 from ai_reply import answer_question
 
 app = Flask(__name__, static_folder="web", static_url_path="/assets")
-app.config["MAX_CONTENT_LENGTH"] = 8192
+app.config["MAX_CONTENT_LENGTH"] = 32768
 
 SITES = {
     "youtube": "https://www.youtube.com/",
@@ -58,7 +58,17 @@ def command():
         return jsonify(action="note", note=value, message="Note saved on this browser.")
 
     if not re.match(r"^search(?:\s|$)", key):
-        payload, status = answer_question(text)
+        history = body.get("history", [])
+        if not isinstance(history, list) or len(history) > 3 or any(
+            not isinstance(turn, dict)
+            or not isinstance(turn.get("question"), str)
+            or not 1 <= len(turn["question"]) <= 500
+            or not isinstance(turn.get("answer"), str)
+            or not 1 <= len(turn["answer"]) <= 1400
+            for turn in history
+        ):
+            return jsonify(message="Invalid conversation history. Clear chat and try again."), 400
+        payload, status = answer_question(text, history)
         if status != 200 and key in QUICK_ANSWERS:
             return jsonify(action="quick_answer", message=QUICK_ANSWERS[key])
         return jsonify(payload), status

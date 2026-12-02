@@ -5,17 +5,39 @@ const messages = document.querySelector("#messages");
 const welcome = document.querySelector("#welcome");
 const status = document.querySelector("#status");
 const clear = document.querySelector("#clear");
+const stop = document.querySelector("#stop-speaking");
+const history = [];
 const mic = document.querySelector("#mic");
 const voiceLanguage = document.querySelector("#voice-language");
 const canSpeak = "speechSynthesis" in window;
 
+let activeSpeech;
+
+function stopSpeaking() {
+  activeSpeech = undefined;
+  stop.hidden = true;
+  if (canSpeak) speechSynthesis.cancel();
+}
+
 function speakReply(text) {
   if (!canSpeak) return;
-  speechSynthesis.cancel();
+  stopSpeaking();
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = /[\u0900-\u097f]/u.test(text) ? "hi-IN" : "en-IN";
+  activeSpeech = utterance;
+  const finish = () => {
+    if (activeSpeech === utterance) {
+      activeSpeech = undefined;
+      stop.hidden = true;
+    }
+  };
+  utterance.onend = finish;
+  utterance.onerror = finish;
+  stop.hidden = false;
   speechSynthesis.speak(utterance);
 }
+
+stop.addEventListener("click", stopSpeaking);
 
 function addMessage(text, { user = false, spoken = false, url } = {}) {
   welcome.hidden = true;
@@ -40,13 +62,28 @@ function addMessage(text, { user = false, spoken = false, url } = {}) {
     replay.addEventListener("click", () => speakReply(text));
     bubble.append(replay);
   }
+  if (!user && navigator.clipboard?.writeText) {
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.textContent = "Copy answer";
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(text);
+        copy.textContent = "Copied";
+      } catch {
+        copy.textContent = "Copy failed";
+      }
+    });
+    bubble.append(copy);
+  }
   messages.append(bubble);
   messages.scrollTop = messages.scrollHeight;
   if (spoken) speakReply(text);
 }
 
 clear.addEventListener("click", () => {
-  if (canSpeak) speechSynthesis.cancel();
+  stopSpeaking();
+  history.length = 0;
   messages.replaceChildren(welcome);
   welcome.hidden = false;
   clear.disabled = true;
@@ -95,7 +132,7 @@ form.addEventListener("submit", async (event) => {
     const response = await fetch("/api/command", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text }),
+      body: JSON.stringify({ text, history }),
     });
     const result = await response.json();
     if (!response.ok) {
@@ -116,6 +153,10 @@ form.addEventListener("submit", async (event) => {
       } catch {
         result.message = "Your browser did not allow the note to be saved.";
       }
+    }
+    if (result.action === "ai" || result.action === "quick_answer") {
+      history.push({ question: text, answer: result.message.slice(0, 1400) });
+      if (history.length > 3) history.shift();
     }
     addMessage(result.message, { spoken, url: result.url });
   } catch {
@@ -142,7 +183,7 @@ if (Recognition) {
   let failed = false;
   mic.addEventListener("click", () => {
     if (send.disabled) return;
-    if (canSpeak) speechSynthesis.cancel();
+    stopSpeaking();
     receivedResult = false;
     failed = false;
     recognition.lang = voiceLanguage.value;

@@ -72,3 +72,6 @@ footer { padding-block: 1.1rem; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media(max-width: 720px) { .workspace { grid-template-columns: 1fr; } .wrap { width: calc(100% - 1.25rem); } .hero { margin-block: 1rem; } .hero-art { right: -5%; opacity: .52; } .messages { height: 16rem; } .composer, .messages, .card-header { padding-inline: .75rem; } }
 @media(max-width: 400px) { .mic span { display: none; } }
+
+.chat-controls { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: .2rem .45rem; }
+#stop-speaking { color: #493099; background: #eee9fe; border-radius: 7px; padding-inline: .55rem; }

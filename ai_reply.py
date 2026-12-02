@@ -10,10 +10,18 @@ MODEL = "gemini-3.1-flash-lite"
 ENDPOINT = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
 
 
-def answer_question(question):
+def answer_question(question, history=()):
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
         return {"message": "AI answers are not activated yet. Time, notes, and web search are available."}, 503
+
+    contents = []
+    for turn in history:
+        contents.extend([
+            {"role": "user", "parts": [{"text": turn["question"]}]},
+            {"role": "model", "parts": [{"text": turn["answer"]}]},
+        ])
+    contents.append({"role": "user", "parts": [{"text": question}]})
 
     payload = {
         "systemInstruction": {"parts": [{"text": (
@@ -21,7 +29,7 @@ def answer_question(question):
             "Keep answers clear and concise. Say when you are unsure. "
             "You cannot browse the web or act on the user's device."
         )}]},
-        "contents": [{"role": "user", "parts": [{"text": question}]}],
+        "contents": contents,
         "generationConfig": {"maxOutputTokens": 700},
     }
     request = Request(
