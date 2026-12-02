@@ -1,25 +1,28 @@
-# Virtual Assistant (Python)
+# Virtual Assistant
 
-This is a Python-based Virtual Assistant project that can perform basic tasks like:
-- Opening applications
-- Searching on Google
-- Playing music
-- Telling time and date
-- Responding to voice commands
+A Python assistant for checking the time or date, opening websites, searching Google and saving quick notes.
 
-## Technologies Used
-- Python
-- SpeechRecognition
-- pyttsx3
-- Webbrowser
-- OS module
+## Web version
 
-## How to Run
-1. Install required libraries:
-   pip install -r requirements.txt
+Type a command or use your microphone in a supported browser. Try `time`, `open YouTube`, `search for Python tutorials` or `note: Practice Python`. Web notes are saved in your browser. Time and date use your device's settings.
 
-2. Run the file:
-   python main.py
+To run locally:
 
-## Author
-Sanni Kumar
+```bash
+pip install -r requirements-web.txt
+python -m flask --app web_app run
+```
+
+Open http://127.0.0.1:5000.
+
+## Desktop version
+
+The original desktop assistant uses SpeechRecognition and pyttsx3.
+
+```bash
+pip install -r requirements.txt
+pip install PyAudio
+python assistant.py
+```
+
+**Author** · Sanni Kumar

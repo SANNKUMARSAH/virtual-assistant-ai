@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1a24">
+  <title>Virtual Assistant | Sanni Kumar</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="byline">Sanni Kumar · Python project</p>
+      <h1>Virtual Assistant</h1>
+      <p>Ask for the time, search the web, open a site or save a quick note.</p>
+    </header>
+    <section aria-label="Assistant">
+      <form id="ask">
+        <label for="command">Your command</label>
+        <div class="controls">
+          <input id="command" placeholder="Try: search for Python tutorials" maxlength="500" required>
+          <button type="submit">Send</button>
+          <button type="button" id="mic" hidden>Use mic</button>
+        </div>
+      </form>
+      <div class="examples" aria-label="Example commands">
+        <button type="button" data-command="time">Current time</button>
+        <button type="button" data-command="date">Today's date</button>
+        <button type="button" data-command="open YouTube">Open YouTube</button>
+        <button type="button" data-command="note ">Save a note</button>
+      </div>
+      <div class="reply">
+        <p id="reply" role="status">Enter a command or choose an example.</p>
+        <a id="result-link" target="_blank" rel="noopener noreferrer" hidden>Open in a new tab ↗</a>
+        <button type="button" id="read" hidden>Read reply aloud</button>
+      </div>
+    </section>
+    <section>
+      <h2>Saved notes</h2>
+      <p id="empty">Notes you save will appear here on this device.</p>
+      <ul id="notes"></ul>
+    </section>
+  </main>
+</body>
+</html>
