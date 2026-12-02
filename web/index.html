@@ -3,49 +3,75 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b1a24">
-  <title>Virtual Assistant | Sanni Kumar</title>
+  <meta name="theme-color" content="#f7f6fb">
+  <title>Voxa · Voice Assistant by Sanni Kumar</title>
   <link rel="stylesheet" href="/assets/style.css">
   <script src="/assets/app.js" defer></script>
 </head>
 <body>
-  <main>
-    <header>
-      <p class="byline">Sanni Kumar · Python project</p>
-      <h1>Virtual Assistant</h1>
-      <p>Ask an AI question, check the time, search the web or save a quick note.</p>
-    </header>
-    <section aria-label="Assistant">
-      <form id="ask">
-        <label for="command">Your command</label>
-        <div class="controls">
-          <input id="command" placeholder="Try: Python aur Java mein kya difference hai?" maxlength="500" required>
-          <button type="submit">Send</button>
-          <button type="button" id="mic">🎙 Use mic</button>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 10v4m4-7v10m5-14v18m5-14v10m4-7v4"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-3 0h6"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7m-7-7v14"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2Z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 8h8m-8 4h8m-8 4h5"/></symbol>
+  </svg>
+  <header class="masthead">
+    <div class="wrap header-inner">
+      <a class="brand" href="/" aria-label="Voxa home"><span class="brand-icon"><svg><use href="#i-wave"/></svg></span>Voxa</a>
+      <a class="source" href="https://github.com/SANNKUMARSAH/virtual-assistant-ai">View source ↗</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="title">
+      <div class="hero-copy">
+        <p class="eyebrow">VOICE ASSISTANT</p>
+        <h1 id="title">Go ahead.<br>Ask out loud.</h1>
+        <p>Speak in Hindi or English to get quick answers, find something on the web, or save a thought.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true"><div class="orbit orbit-wide"></div><div class="orbit"></div><div class="orb"><svg><use href="#i-wave"/></svg></div></div>
+    </section>
+    <div class="workspace">
+      <section class="card conversation" aria-labelledby="conversation-title">
+        <header class="card-header">
+          <div class="card-title"><span class="mini-icon"><svg><use href="#i-wave"/></svg></span><h2 id="conversation-title">Conversation</h2></div>
+          <button id="clear" class="quiet" type="button" disabled>Clear chat</button>
+        </header>
+        <div id="messages" class="messages" role="log" aria-label="Conversation messages">
+          <div id="welcome" class="welcome">
+            <span class="mini-icon"><svg><use href="#i-spark"/></svg></span>
+            <h3>How can I help?</h3>
+            <p>Try “what’s the time?” or ask “Python kya hai?”</p>
+          </div>
         </div>
-      </form>
-      <label class="voice-language" for="voice-language">Voice language
-        <select id="voice-language"><option value="en-IN">English (India)</option><option value="hi-IN">हिन्दी</option></select>
-      </label>
-      <p class="privacy">AI questions are sent to Google Gemini. Keep passwords and sensitive details out of questions.</p>
-      <div class="examples" aria-label="Example commands">
-        <button type="button" data-command="Python kya hai?">What is Python?</button>
-        <button type="button" data-command="time">Current time</button>
-        <button type="button" data-command="date">Today's date</button>
-        <button type="button" data-command="open YouTube">Open YouTube</button>
-        <button type="button" data-command="note ">Save a note</button>
-      </div>
-      <div class="reply">
-        <p id="reply" role="status">Enter a command or choose an example.</p>
-        <a id="result-link" target="_blank" rel="noopener noreferrer" hidden>Open in a new tab ↗</a>
-        <button type="button" id="read" hidden>Read reply aloud</button>
-      </div>
-    </section>
-    <section>
-      <h2>Saved notes</h2>
-      <p id="empty">Notes you save will appear here on this device.</p>
-      <ul id="notes"></ul>
-    </section>
+        <div class="composer">
+          <p id="status" class="status" role="status" aria-live="polite"></p>
+          <form id="ask">
+            <label class="sr-only" for="command">Your question</label>
+            <input id="command" placeholder="Type a question or use the mic…" maxlength="500" autocomplete="off" required>
+            <button class="mic" type="button" id="mic" aria-label="Use microphone" aria-pressed="false"><svg><use href="#i-mic"/></svg><span>Use mic</span></button>
+            <button class="send" type="submit" aria-label="Send question"><svg><use href="#i-send"/></svg></button>
+          </form>
+          <div class="composer-foot">
+            <label for="voice-language">Voice language <select id="voice-language"><option value="en-IN">English (India)</option><option value="hi-IN">हिन्दी</option></select></label>
+            <span>General AI questions are sent to Google Gemini.</span>
+          </div>
+        </div>
+      </section>
+      <aside class="tools" aria-label="Assistant tools">
+        <section class="card actions">
+          <h2>Quick actions</h2>
+          <button type="button" data-command="What is Python?"><span class="mini-icon"><svg><use href="#i-spark"/></svg></span><span>What is Python?<small>Try a sample answer</small></span><span class="arrow" aria-hidden="true">↗</span></button>
+          <button type="button" data-command="time"><span class="mini-icon"><svg><use href="#i-clock"/></svg></span><span>Current time<small>Use your device’s clock</small></span><span class="arrow" aria-hidden="true">↗</span></button>
+          <button type="button" data-command="search for "><span class="mini-icon"><svg><use href="#i-search"/></svg></span><span>Search the web<small>Find a topic on Google</small></span><span class="arrow" aria-hidden="true">↗</span></button>
+          <button type="button" data-command="note "><span class="mini-icon"><svg><use href="#i-note"/></svg></span><span>Save a note<small>Keep it on this device</small></span><span class="arrow" aria-hidden="true">↗</span></button>
+        </section>
+        <section class="card saved"><h2>Saved notes</h2><p id="empty">No notes yet.</p><ul id="notes"></ul></section>
+      </aside>
+    </div>
+    <footer>Built by Sanni Kumar</footer>
   </main>
 </body>
 </html>

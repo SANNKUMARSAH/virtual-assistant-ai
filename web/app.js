@@ -1,26 +1,59 @@
 const form = document.querySelector("#ask");
 const field = document.querySelector("#command");
 const send = form.querySelector('[type="submit"]');
-const reply = document.querySelector("#reply");
-const link = document.querySelector("#result-link");
-const read = document.querySelector("#read");
+const messages = document.querySelector("#messages");
+const welcome = document.querySelector("#welcome");
+const status = document.querySelector("#status");
+const clear = document.querySelector("#clear");
 const mic = document.querySelector("#mic");
 const voiceLanguage = document.querySelector("#voice-language");
 const canSpeak = "speechSynthesis" in window;
 
-function speakReply() {
+function speakReply(text) {
   if (!canSpeak) return;
   speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(reply.textContent);
-  utterance.lang = /[\u0900-\u097f]/u.test(reply.textContent) ? "hi-IN" : "en-IN";
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = /[\u0900-\u097f]/u.test(text) ? "hi-IN" : "en-IN";
   speechSynthesis.speak(utterance);
 }
 
-function showReply(message, spoken) {
-  reply.textContent = message;
-  read.hidden = !canSpeak;
-  if (spoken) speakReply();
+function addMessage(text, { user = false, spoken = false, url } = {}) {
+  welcome.hidden = true;
+  const bubble = document.createElement("div");
+  bubble.className = user ? "message user" : "message";
+  const paragraph = document.createElement("p");
+  paragraph.textContent = text;
+  bubble.append(paragraph);
+
+  if (url) {
+    const result = document.createElement("a");
+    result.href = url;
+    result.target = "_blank";
+    result.rel = "noopener noreferrer";
+    result.textContent = "Open in new tab ↗";
+    bubble.append(result);
+  }
+  if (!user && canSpeak) {
+    const replay = document.createElement("button");
+    replay.type = "button";
+    replay.textContent = "Read aloud";
+    replay.addEventListener("click", () => speakReply(text));
+    bubble.append(replay);
+  }
+  messages.append(bubble);
+  messages.scrollTop = messages.scrollHeight;
+  if (spoken) speakReply(text);
 }
+
+clear.addEventListener("click", () => {
+  if (canSpeak) speechSynthesis.cancel();
+  messages.replaceChildren(welcome);
+  welcome.hidden = false;
+  clear.disabled = true;
+  status.textContent = "";
+  field.focus();
+});
+
 const notesList = document.querySelector("#notes");
 const empty = document.querySelector("#empty");
 const notesKey = "virtual-assistant-notes";
@@ -54,9 +87,10 @@ form.addEventListener("submit", async (event) => {
   const text = field.value.trim();
   if (!text || send.disabled) return;
   send.disabled = true;
-  link.hidden = true;
-  read.hidden = true;
-  reply.textContent = "Working on it…";
+  clear.disabled = true;
+  addMessage(text, { user: true });
+  field.value = "";
+  status.textContent = "Working on it…";
   try {
     const response = await fetch("/api/command", {
       method: "POST",
@@ -65,7 +99,7 @@ form.addEventListener("submit", async (event) => {
     });
     const result = await response.json();
     if (!response.ok) {
-      showReply(result.message || "Could not process the command.", spoken);
+      addMessage(result.message || "Could not process the command.", { spoken });
       return;
     }
     if (result.action === "time") {
@@ -83,27 +117,23 @@ form.addEventListener("submit", async (event) => {
         result.message = "Your browser did not allow the note to be saved.";
       }
     }
-    showReply(result.message, spoken);
-    if (result.url) {
-      link.href = result.url;
-      link.hidden = false;
-    }
+    addMessage(result.message, { spoken, url: result.url });
   } catch {
-    showReply("Could not process the command. Please try again.", spoken);
+    addMessage("Could not process the command. Please try again.", { spoken });
   } finally {
     send.disabled = false;
+    clear.disabled = false;
+    status.textContent = "";
   }
 });
 
 document.querySelectorAll("[data-command]").forEach((button) => {
   button.addEventListener("click", () => {
     field.value = button.dataset.command;
-    if (field.value === "note ") field.focus();
+    if (field.value.endsWith(" ")) field.focus();
     else form.requestSubmit();
   });
 });
-
-read.addEventListener("click", speakReply);
 
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (Recognition) {
@@ -119,12 +149,10 @@ if (Recognition) {
     try {
       recognition.start();
       mic.disabled = true;
-      mic.textContent = "Listening…";
-      link.hidden = true;
-      read.hidden = true;
-      reply.textContent = "Listening… ask your question.";
+      mic.setAttribute("aria-pressed", "true");
+      status.textContent = "Listening… ask your question.";
     } catch {
-      showReply("Microphone unavailable. You can type your question.", false);
+      status.textContent = "Microphone unavailable. You can type your question.";
     }
   });
   recognition.onresult = (event) => {
@@ -140,17 +168,17 @@ if (Recognition) {
     const message = event.error === "not-allowed"
       ? "Allow microphone access in your browser, then tap Use mic again."
       : "I couldn’t hear the question. Try again or type it below.";
-    showReply(message, false);
+    status.textContent = message;
   };
   recognition.onend = () => {
     mic.disabled = false;
-    mic.textContent = "🎙 Use mic";
-    if (!receivedResult && !failed) showReply("No speech heard. Tap Use mic to try again.", false);
+    mic.setAttribute("aria-pressed", "false");
+    if (!receivedResult && !failed) status.textContent = "No speech heard. Tap Use mic to try again.";
   };
 } else {
   voiceLanguage.disabled = true;
   mic.addEventListener("click", () => {
-    showReply("Voice input is unavailable in this browser. Type your question or try Chrome.", false);
+    status.textContent = "Voice input is unavailable in this browser. Type your question or try Chrome.";
     field.focus();
   });
 }

@@ -41,7 +41,7 @@ def command():
         return jsonify(message="Enter a command between 1 and 500 characters."), 400
 
     key = text.lower().rstrip(".!?।").strip()
-    if key in {"time", "what time is it", "what time is it?", "tell me the time", "समय क्या है", "अभी कितने बजे हैं"}:
+    if key in {"time", "what time is it", "what time is it?", "tell me the time", "what is the time", "what is time", "what’s the time", "what's the time", "व्हाट इस टाइम", "व्हाट इज टाइम", "व्हाट इज़ टाइम", "व्हाट इज द टाइम", "समय क्या है", "अभी कितने बजे हैं"}:
         return jsonify(action="time")
     if key in {"date", "what is the date", "what is the date?", "tell me the date", "आज की तारीख क्या है"}:
         return jsonify(action="date")
