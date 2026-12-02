@@ -21,11 +21,15 @@
         <div class="controls">
           <input id="command" placeholder="Try: Python aur Java mein kya difference hai?" maxlength="500" required>
           <button type="submit">Send</button>
-          <button type="button" id="mic" hidden>Use mic</button>
+          <button type="button" id="mic">🎙 Use mic</button>
         </div>
       </form>
+      <label class="voice-language" for="voice-language">Voice language
+        <select id="voice-language"><option value="en-IN">English (India)</option><option value="hi-IN">हिन्दी</option></select>
+      </label>
       <p class="privacy">AI questions are sent to Google Gemini. Keep passwords and sensitive details out of questions.</p>
       <div class="examples" aria-label="Example commands">
+        <button type="button" data-command="Python kya hai?">What is Python?</button>
         <button type="button" data-command="time">Current time</button>
         <button type="button" data-command="date">Today's date</button>
         <button type="button" data-command="open YouTube">Open YouTube</button>

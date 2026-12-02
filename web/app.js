@@ -5,6 +5,22 @@ const reply = document.querySelector("#reply");
 const link = document.querySelector("#result-link");
 const read = document.querySelector("#read");
 const mic = document.querySelector("#mic");
+const voiceLanguage = document.querySelector("#voice-language");
+const canSpeak = "speechSynthesis" in window;
+
+function speakReply() {
+  if (!canSpeak) return;
+  speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(reply.textContent);
+  utterance.lang = /[\u0900-\u097f]/u.test(reply.textContent) ? "hi-IN" : "en-IN";
+  speechSynthesis.speak(utterance);
+}
+
+function showReply(message, spoken) {
+  reply.textContent = message;
+  read.hidden = !canSpeak;
+  if (spoken) speakReply();
+}
 const notesList = document.querySelector("#notes");
 const empty = document.querySelector("#empty");
 const notesKey = "virtual-assistant-notes";
@@ -27,10 +43,14 @@ function showNotes(notes) {
   empty.hidden = notes.length > 0;
 }
 
+let voiceSubmission = false;
+
 showNotes(readNotes());
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
+  const spoken = voiceSubmission;
+  voiceSubmission = false;
   const text = field.value.trim();
   if (!text || send.disabled) return;
   send.disabled = true;
@@ -45,7 +65,7 @@ form.addEventListener("submit", async (event) => {
     });
     const result = await response.json();
     if (!response.ok) {
-      reply.textContent = result.message || "Could not process the command.";
+      showReply(result.message || "Could not process the command.", spoken);
       return;
     }
     if (result.action === "time") {
@@ -63,14 +83,13 @@ form.addEventListener("submit", async (event) => {
         result.message = "Your browser did not allow the note to be saved.";
       }
     }
-    reply.textContent = result.message;
+    showReply(result.message, spoken);
     if (result.url) {
       link.href = result.url;
       link.hidden = false;
     }
-    read.hidden = !("speechSynthesis" in window);
   } catch {
-    reply.textContent = "Could not process the command. Please try again.";
+    showReply("Could not process the command. Please try again.", spoken);
   } finally {
     send.disabled = false;
   }
@@ -84,31 +103,54 @@ document.querySelectorAll("[data-command]").forEach((button) => {
   });
 });
 
-read.addEventListener("click", () => {
-  speechSynthesis.cancel();
-  speechSynthesis.speak(new SpeechSynthesisUtterance(reply.textContent));
-});
+read.addEventListener("click", speakReply);
 
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (Recognition) {
-  mic.hidden = false;
   const recognition = new Recognition();
-  recognition.lang = "en-IN";
+  let receivedResult = false;
+  let failed = false;
   mic.addEventListener("click", () => {
+    if (send.disabled) return;
+    if (canSpeak) speechSynthesis.cancel();
+    receivedResult = false;
+    failed = false;
+    recognition.lang = voiceLanguage.value;
     try {
       recognition.start();
       mic.disabled = true;
-      reply.textContent = "Listening…";
+      mic.textContent = "Listening…";
+      link.hidden = true;
+      read.hidden = true;
+      reply.textContent = "Listening… ask your question.";
     } catch {
-      reply.textContent = "Microphone unavailable. You can type your command.";
+      showReply("Microphone unavailable. You can type your question.", false);
     }
   });
   recognition.onresult = (event) => {
-    field.value = event.results[0][0].transcript.replace(/[.!?]+$/, "");
+    receivedResult = true;
+    const transcript = event.results[0][0].transcript.trim();
+    if (!transcript || send.disabled) return;
+    field.value = transcript.slice(0, 500);
+    voiceSubmission = true;
     form.requestSubmit();
   };
-  recognition.onerror = () => {
-    reply.textContent = "Voice input failed. Check microphone permission or type your command.";
+  recognition.onerror = (event) => {
+    failed = true;
+    const message = event.error === "not-allowed"
+      ? "Allow microphone access in your browser, then tap Use mic again."
+      : "I couldn’t hear the question. Try again or type it below.";
+    showReply(message, false);
   };
-  recognition.onend = () => { mic.disabled = false; };
+  recognition.onend = () => {
+    mic.disabled = false;
+    mic.textContent = "🎙 Use mic";
+    if (!receivedResult && !failed) showReply("No speech heard. Tap Use mic to try again.", false);
+  };
+} else {
+  voiceLanguage.disabled = true;
+  mic.addEventListener("click", () => {
+    showReply("Voice input is unavailable in this browser. Type your question or try Chrome.", false);
+    field.focus();
+  });
 }

@@ -15,6 +15,19 @@ SITES = {
 }
 
 
+QUICK_ANSWERS = {
+    "what is python": "Python is a programming language used for web development, automation, data analysis and AI.",
+    "python kya hai": "पायथन एक प्रोग्रामिंग भाषा है। इसका उपयोग वेबसाइट, ऑटोमेशन, डेटा विश्लेषण और एआई में होता है।",
+    "पायथन क्या है": "पायथन एक प्रोग्रामिंग भाषा है। इसका उपयोग वेबसाइट, ऑटोमेशन, डेटा विश्लेषण और एआई में होता है।",
+    "what is ai": "Artificial intelligence refers to software that can perform tasks such as recognizing speech or answering questions.",
+    "ai kya hai": "एआई ऐसी तकनीक है जिससे सॉफ्टवेयर सवालों के जवाब देने या आवाज़ पहचानने जैसे काम कर सकता है।",
+    "एआई क्या है": "एआई ऐसी तकनीक है जिससे सॉफ्टवेयर सवालों के जवाब देने या आवाज़ पहचानने जैसे काम कर सकता है।",
+    "what is java": "Java is a programming language widely used for backend systems and large applications.",
+    "java kya hai": "जावा एक प्रोग्रामिंग भाषा है। इसका उपयोग बैकएंड और बड़े सॉफ्टवेयर सिस्टम बनाने में होता है।",
+    "जावा क्या है": "जावा एक प्रोग्रामिंग भाषा है। इसका उपयोग बैकएंड और बड़े सॉफ्टवेयर सिस्टम बनाने में होता है।",
+}
+
+
 @app.get("/")
 def home():
     return app.send_static_file("index.html")
@@ -27,10 +40,10 @@ def command():
     if not isinstance(text, str) or not (text := text.strip()) or len(text) > 500:
         return jsonify(message="Enter a command between 1 and 500 characters."), 400
 
-    key = text.lower()
-    if key in {"time", "what time is it", "what time is it?", "tell me the time"}:
+    key = text.lower().rstrip(".!?।").strip()
+    if key in {"time", "what time is it", "what time is it?", "tell me the time", "समय क्या है", "अभी कितने बजे हैं"}:
         return jsonify(action="time")
-    if key in {"date", "what is the date", "what is the date?", "tell me the date"}:
+    if key in {"date", "what is the date", "what is the date?", "tell me the date", "आज की तारीख क्या है"}:
         return jsonify(action="date")
 
     if key.startswith("open ") and key[5:] in SITES:
@@ -46,6 +59,8 @@ def command():
 
     if not re.match(r"^search(?:\s|$)", key):
         payload, status = answer_question(text)
+        if status != 200 and key in QUICK_ANSWERS:
+            return jsonify(action="quick_answer", message=QUICK_ANSWERS[key])
         return jsonify(payload), status
 
     query = re.sub(r"^search(?:\s+for)?\s+", "", text, flags=re.I)

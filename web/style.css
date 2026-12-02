@@ -25,3 +25,6 @@ li { overflow-wrap: anywhere; margin-block: .4rem; }
 
 #reply { white-space: pre-wrap; }
 .privacy { font-size: .83rem; margin-bottom: .5rem; }
+
+.voice-language { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; font-size: .9rem; }
+.voice-language select { font: inherit; color: inherit; background: #0b1a24; border: 1px solid #587788; border-radius: .45rem; padding: .35rem; }
