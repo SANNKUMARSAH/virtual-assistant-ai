@@ -1,7 +1,10 @@
 import json
+import logging
 import os
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
+
+logger = logging.getLogger(__name__)
 
 MODEL = "gemini-3.1-flash-lite"
 ENDPOINT = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
@@ -31,10 +34,12 @@ def answer_question(question):
         with urlopen(request, timeout=15) as response:
             result = json.load(response)
     except HTTPError as error:
+        logger.warning("Gemini API returned HTTP %d", error.code)
         if error.code == 429:
             return {"message": "The free AI quota is currently limited. Try again later."}, 429
         return {"message": "AI is temporarily unavailable. Try again later."}, 502
-    except (URLError, TimeoutError, ValueError):
+    except (URLError, TimeoutError, ValueError) as error:
+        logger.warning("Gemini request failed: %s", type(error).__name__)
         return {"message": "AI is temporarily unavailable. Try again later."}, 502
 
     candidates = result.get("candidates") or []
