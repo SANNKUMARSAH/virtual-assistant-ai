@@ -34,7 +34,20 @@ def answer_question(question):
         with urlopen(request, timeout=15) as response:
             result = json.load(response)
     except HTTPError as error:
-        logger.warning("Gemini API returned HTTP %d", error.code)
+        reason = "unknown"
+        try:
+            provider_error = json.load(error).get("error", {})
+            for detail in provider_error.get("details", []):
+                code = detail.get("reason")
+                if code in {"API_KEY_INVALID", "API_KEY_EXPIRED", "API_KEY_SERVICE_BLOCKED",
+                            "ACCESS_TOKEN_TYPE_UNSUPPORTED", "SERVICE_DISABLED"}:
+                    reason = code
+                    break
+            if "location is not supported" in provider_error.get("message", "").lower():
+                reason = "LOCATION_UNSUPPORTED"
+        except (ValueError, AttributeError, TypeError, OSError):
+            pass
+        logger.warning("Gemini API returned HTTP %d (%s)", error.code, reason)
         if error.code == 429:
             return {"message": "The free AI quota is currently limited. Try again later."}, 429
         return {"message": "AI is temporarily unavailable. Try again later."}, 502
